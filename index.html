@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sala Hacker</title>
+<style>
+/* Fundo 3D animado com gradiente */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(270deg, #ff6ec4, #7873f5, #42e695, #ff9a9e);
+    background-size: 800% 800%;
+    animation: gradientAnimation 15s ease infinite;
+}
+
+/* Animação do gradiente */
+@keyframes gradientAnimation {
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
+}
+
+/* Painéis com efeito vidro + sombra */
+#loginPanel, #productPanel {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(15px);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    width: 400px;
+    text-align: center;
+    color: #fff;
+    border: 2px solid rgba(255,255,255,0.2);
+}
+
+/* Neon nos títulos */
+h2 {
+    font-size: 28px;
+    color: #0ff;
+    text-shadow: 0 0 5px #0ff, 0 0 10px #0ff, 0 0 20px #0ff;
+    margin-bottom: 20px;
+}
+
+/* Inputs estilizados */
+input[type="text"], input[type="password"], input[type="url"] {
+    width: 90%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #0ff;
+    background-color: rgba(0,0,0,0.3);
+    color: #fff;
+    outline: none;
+    transition: 0.3s;
+}
+
+input[type="text"]:focus, input[type="password"]:focus, input[type="url"]:focus {
+    border-color: #0ff;
+    box-shadow: 0 0 10px #0ff;
+}
+
+/* Botões com efeito neon */
+button {
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    background-color: transparent;
+    border: 2px solid #0ff;
+    text-shadow: 0 0 5px #0ff;
+    box-shadow: 0 0 5px #0ff;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background-color: #0ff;
+    color: #000;
+    text-shadow: none;
+    box-shadow: 0 0 20px #0ff, 0 0 30px #0ff;
+}
+
+/* Botão de apagar neon vermelho */
+button.deleteBtn {
+    border-color: #f00;
+    text-shadow: 0 0 5px #f00;
+    box-shadow: 0 0 5px #f00;
+}
+
+button.deleteBtn:hover {
+    background-color: #f00;
+    color: #000;
+    box-shadow: 0 0 20px #f00, 0 0 30px #f00;
+}
+
+/* Lista de produtos */
+ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+li {
+    margin: 12px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+span.productName {
+    font-weight: bold;
+    font-size: 18px;
+    margin-bottom: 5px;
+    color: #0ff;
+    text-shadow: 0 0 5px #0ff, 0 0 10px #0ff;
+}
+
+p {
+    color: #ff4d4d;
+}
+</style>
+</head>
+<body>
+
+<!-- Painel de Login -->
+<div id="loginPanel">
+    <h2>Login</h2>
+    <input type="text" id="login" placeholder="Login"><br>
+    <input type="password" id="password" placeholder="Senha"><br>
+    <button onclick="login()">Entrar</button>
+    <p id="loginError"></p>
+</div>
+
+<!-- Painel de Produtos (aparece após login) -->
+<div id="productPanel" style="display:none;">
+    <h2>Sala Hacker</h2>
+    <input type="text" id="productName" placeholder="Nome do produto"><br>
+    <input type="url" id="productLink" placeholder="Link do produto"><br>
+    <button onclick="addProduct()">Adicionar Produto</button>
+
+    <h3>Ferramentas da Sala Hacker:</h3>
+    <ul id="productList"></ul>
+
+    <button onclick="logout()">Sair</button>
+</div>
+
+<script>
+const correctLogin = "Egito";
+const correctPassword = "1234";
+
+// Verifica login ao carregar a página
+window.onload = function() {
+    if(localStorage.getItem('loggedIn') === 'true') showProductPanel();
+
+    const savedProducts = JSON.parse(localStorage.getItem('products')) || [];
+    savedProducts.forEach(prod => createProductElement(prod.name, prod.link));
+}
+
+// Função de login
+function login() {
+    const login = document.getElementById('login').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const error = document.getElementById('loginError');
+
+    if(login === correctLogin && password === correctPassword) {
+        localStorage.setItem('loggedIn', 'true');
+        showProductPanel();
+        error.textContent = '';
+    } else {
+        error.textContent = "Login ou senha incorretos!";
+    }
+}
+
+// Mostra painel de produtos
+function showProductPanel() {
+    document.getElementById('loginPanel').style.display = 'none';
+    document.getElementById('productPanel').style.display = 'block';
+}
+
+// Logout
+function logout() {
+    localStorage.removeItem('loggedIn');
+    document.getElementById('productPanel').style.display = 'none';
+    document.getElementById('loginPanel').style.display = 'block';
+    document.getElementById('login').value = '';
+    document.getElementById('password').value = '';
+}
+
+// Adicionar produto
+function addProduct() {
+    const name = document.getElementById('productName').value.trim();
+    const link = document.getElementById('productLink').value.trim();
+
+    if(!name || !link) {
+        alert("Preencha nome e link do produto!");
+        return;
+    }
+
+    let savedProducts = JSON.parse(localStorage.getItem('products')) || [];
+    if(savedProducts.some(prod => prod.link === link)) {
+        alert("Este produto já foi adicionado!");
+        return;
+    }
+
+    createProductElement(name, link);
+    saveProduct(name, link);
+
+    document.getElementById('productName').value = '';
+    document.getElementById('productLink').value = '';
+}
+
+// Criar elemento do produto
+function createProductElement(name, link) {
+    const li = document.createElement('li');
+
+    const productName = document.createElement('span');
+    productName.className = "productName";
+    productName.textContent = name;
+
+    const productBtn = document.createElement('button');
+    productBtn.textContent = "Abrir Produto";
+    productBtn.className = "productBtn";
+    productBtn.onclick = () => window.open(link, "_blank");
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.textContent = "Apagar";
+    deleteBtn.className = "deleteBtn";
+    deleteBtn.onclick = () => deleteProduct(link, li);
+
+    li.appendChild(productName);
+    li.appendChild(productBtn);
+    li.appendChild(deleteBtn);
+
+    document.getElementById('productList').appendChild(li);
+}
+
+// Apagar produto
+function deleteProduct(link, liElement) {
+    liElement.remove();
+    let savedProducts = JSON.parse(localStorage.getItem('products')) || [];
+    savedProducts = savedProducts.filter(prod => prod.link !== link);
+    localStorage.setItem('products', JSON.stringify(savedProducts));
+}
+
+// Salvar produto no localStorage
+function saveProduct(name, link) {
+    const savedProducts = JSON.parse(localStorage.getItem('products')) || [];
+    savedProducts.push({ name, link });
+    localStorage.setItem('products', JSON.stringify(savedProducts));
+}
+</script>
+
+</body>
+</html>
